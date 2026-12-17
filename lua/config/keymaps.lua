@@ -35,19 +35,17 @@ vim.keymap.set({ 'n', 'v' }, '<Leader>y', [["+y]], { silent = true })
 vim.keymap.set({ 'n', 'v' }, '<Leader>p', [["+p]], { silent = true })
 
 -- Diagnostic keymaps
-local diagnostic_goto = function(next, severity)
-  local go = next and vim.diagnostic.goto_next or vim.diagnostic.goto_prev
-  severity = severity and vim.diagnostic.severity[severity] or nil
+local diagnostic_goto = function(direction, severity)
   return function()
-    go { severity = severity }
+    vim.diagnostic.jump { count = direction * vim.v.count1, float = true, severity = severity }
   end
 end
-vim.keymap.set('n', ']d', diagnostic_goto(true), { desc = 'Next Diagnostic' })
-vim.keymap.set('n', '[d', diagnostic_goto(false), { desc = 'Prev Diagnostic' })
-vim.keymap.set('n', ']e', diagnostic_goto(true, 'ERROR'), { desc = 'Next Error' })
-vim.keymap.set('n', '[e', diagnostic_goto(false, 'ERROR'), { desc = 'Prev Error' })
-vim.keymap.set('n', ']w', diagnostic_goto(true, 'WARN'), { desc = 'Next Warning' })
-vim.keymap.set('n', '[w', diagnostic_goto(false, 'WARN'), { desc = 'Prev Warning' })
+vim.keymap.set('n', ']d', diagnostic_goto(1), { desc = 'Next Diagnostic' })
+vim.keymap.set('n', '[d', diagnostic_goto(-1), { desc = 'Prev Diagnostic' })
+vim.keymap.set('n', ']e', diagnostic_goto(1, vim.diagnostic.severity.ERROR), { desc = 'Next Error' })
+vim.keymap.set('n', '[e', diagnostic_goto(-1, vim.diagnostic.severity.ERROR), { desc = 'Prev Error' })
+vim.keymap.set('n', ']w', diagnostic_goto(1, vim.diagnostic.severity.WARN), { desc = 'Next Warning' })
+vim.keymap.set('n', '[w', diagnostic_goto(-1, vim.diagnostic.severity.WARN), { desc = 'Prev Warning' })
 vim.keymap.set('n', '<leader>df', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
 vim.keymap.set('n', '<leader>dl', vim.diagnostic.setloclist, { desc = 'Open diagnostics list' })
 

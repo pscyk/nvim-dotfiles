@@ -7,7 +7,7 @@ return {
     require('code_runner').setup {
       -- put here the commands by filetype
       mode = 'float',
-      focus = 'true',
+      focus = true,
       startinsert = true,
       float = {
         close_key = '<ESC>',

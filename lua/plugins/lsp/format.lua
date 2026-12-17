@@ -12,10 +12,11 @@ return {
     },
   },
   opts = {
-    format_on_save = {
-      timeout_ms = 1000,
-      lsp_fallback = true,
-    },
+    format_on_save = function(buf)
+      -- Node can take more than a second on a cold GUI launch.
+      local ft = vim.bo[buf].filetype
+      return { timeout_ms = (ft == 'markdown' or ft == 'yaml') and 3000 or 1000, lsp_format = 'fallback' }
+    end,
     formatters_by_ft = {
       lua = { 'stylua' },
       yaml = { 'prettier' },

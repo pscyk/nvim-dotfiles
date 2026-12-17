@@ -94,13 +94,6 @@ return {
     },
     -- find
     {
-      '<leader>,',
-      function()
-        Snacks.picker.buffers()
-      end,
-      desc = 'Buffers',
-    },
-    {
       '<leader>fc',
       function()
         Snacks.picker.files { cwd = vim.fn.stdpath 'config' }
@@ -230,13 +223,6 @@ return {
       desc = 'Grep Open Buffers',
     },
     {
-      '<leader>sg',
-      function()
-        Snacks.picker.grep()
-      end,
-      desc = 'Grep',
-    },
-    {
       '<leader>sw',
       function()
         Snacks.picker.grep_word()
@@ -337,7 +323,7 @@ return {
       desc = 'Keymaps',
     },
     {
-      '<leader>sl',
+      '<leader>sL',
       function()
         Snacks.picker.loclist()
       end,
@@ -358,7 +344,7 @@ return {
       desc = 'Man Pages',
     },
     {
-      '<leader>sp',
+      '<leader>sP',
       function()
         Snacks.picker.lazy()
       end,
@@ -412,7 +398,6 @@ return {
       function()
         Snacks.picker.lsp_references()
       end,
-      nowait = true,
       desc = 'References',
     },
     {

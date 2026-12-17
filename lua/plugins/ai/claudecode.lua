@@ -41,7 +41,7 @@ return {
       ft = { 'neo-tree' },
     },
     -- Diff management
-    { '<leader>ca', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Accept diff' },
+    { '<leader>cA', '<cmd>ClaudeCodeDiffAccept<cr>', desc = 'Accept diff' },
     { '<leader>cd', '<cmd>ClaudeCodeDiffDeny<cr>', desc = 'Deny diff' },
     { toggle_key, '<cmd>ClaudeCodeFocus<cr>', desc = 'Claude Code', mode = { 'n', 'x' } },
   },

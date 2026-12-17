@@ -45,25 +45,40 @@ Personal Neovim configuration with [lazy.nvim](https://github.com/folke/lazy.nvi
 │           └── which-key
 ├── snippets/                # VSCode-format snippets (loaded by blink.cmp)
 └── spell/                   # Spell files
-
-The dashboard, picker, explorer, terminal, lazygit, and notifier are all
-provided by [snacks.nvim](https://github.com/folke/snacks.nvim) (`tools/snacks.lua`).
 ```
+
+[Snacks](https://github.com/folke/snacks.nvim) provides the dashboard, picker,
+explorer, terminal and lazygit. Noice and nvim-notify handle notifications.
+Open the plugin manager with `:Lazy` or `:lazy`.
 
 ## Key Bindings
 
-Leader: `<Space>`
+The leader key is `<Space>`.
 
 | Key | Action |
 |-----|--------|
 | `<leader>f` | File explorer |
 | `<leader>sf` | Find files |
 | `<leader>sg` | Grep |
+| `<leader>fF` | FFF file picker, with Snacks at the home directory |
+| `<leader>sl` / `<leader>sL` | Load the current directory’s session / open the location list |
+| `<leader>sp` / `<leader>sP` | Toggle spell checking / find a plugin spec |
+| `<leader>ca` / `<leader>cA` | LSP code action in attached buffers / accept a Claude diff |
+| `[c` | Jump to context in Normal mode |
+| `[k` / `]k` | Previous / next class |
+| `Ctrl+Space` / `Alt+Space` | Start or expand / shrink syntax selection |
 | `<leader>gg` | Lazygit |
 | `<leader>fb` | Format buffer |
 | `gd` | Go to definition |
 | `gr` | Find references |
 | `K` | Hover docs |
+
+## Sessions
+
+Run `:SessionSave` once to create a session for the current directory.
+`:SessionLoad` restores it and `:SessionDelete` removes an inactive session.
+All three commands also accept a name. MiniSessions updates the active session
+on exit. Save modified files before loading another session.
 
 ## LSP Servers
 
@@ -73,7 +88,8 @@ binaries provided by Mason: `basedpyright`, `ruff`, `ty`, `lua_ls`, `gopls`,
 
 ## Requirements
 
-- Neovim 0.11+ (native `vim.lsp` config API)
+- Neovim 0.12+ for native syntax selection and nvim-treesitter
+- Tree-sitter CLI 0.26.1+, a C compiler, tar and curl for parser installs
 - Git, [lazygit](https://github.com/jesseduffield/lazygit)
 - A [Nerd Font](https://www.nerdfonts.com/)
 - ripgrep, fd (for snacks pickers)

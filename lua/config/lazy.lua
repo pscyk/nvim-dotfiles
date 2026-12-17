@@ -15,5 +15,5 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Setup lazy.nvim
--- Note: mapleader/maplocalleader are set in init.lua before this file is loaded
+-- Keep lowercase :lazy usable without rewriting command arguments or searches.
+vim.cmd [[cnoreabbrev <expr> lazy getcmdtype() == ':' && getcmdline() ==# 'lazy' ? 'Lazy' : 'lazy']]
