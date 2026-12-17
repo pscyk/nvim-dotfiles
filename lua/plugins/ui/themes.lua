@@ -16,8 +16,7 @@ return {
       functions = { bold = true },
       variables = {},
       -- Background styles. Can be "dark", "transparent" or "normal"
-      -- sidebars = "transparent",    -- style for sidebars, see below
-      sidebars = { 'qf', 'help' }, -- Set a darker background on sidebar-like windows. For example: `["qf", "vista_kind", "terminal", "packer"]`
+      sidebars = 'dark',
       floats = 'transparent', -- style for floating windows
     },
     -- day_brightness = 0.3,             -- Adjusts the brightness of the colors of the **Day** style. Number between 0 and 1, from dull to vibrant colors

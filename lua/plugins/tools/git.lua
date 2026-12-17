@@ -13,25 +13,17 @@ return {
       on_attach = function(bufnr)
         vim.keymap.set('n', '<leader>ghp', require('gitsigns').preview_hunk, { buffer = bufnr, desc = 'git hunk' })
 
-        local gs = package.loaded.gitsigns
-        vim.keymap.set({ 'n', 'v' }, ']g', function()
-          if vim.wo.diff then
-            return ']g'
-          end
-          vim.schedule(function()
-            gs.next_hunk()
-          end)
-          return '<Ignore>'
-        end, { expr = true, buffer = bufnr, desc = 'Jump to next hunk' })
-        vim.keymap.set({ 'n', 'v' }, '[g', function()
-          if vim.wo.diff then
-            return '[g'
-          end
-          vim.schedule(function()
-            gs.prev_hunk()
-          end)
-          return '<Ignore>'
-        end, { expr = true, buffer = bufnr, desc = 'Jump to previous hunk' })
+        local function map_hunk(key, direction, diff_key)
+          vim.keymap.set({ 'n', 'v' }, key, function()
+            if vim.wo.diff then
+              vim.cmd.normal { vim.v.count1 .. diff_key, bang = true }
+            else
+              require('gitsigns').nav_hunk(direction)
+            end
+          end, { buffer = bufnr, desc = 'Jump to ' .. direction .. ' hunk' })
+        end
+        map_hunk(']g', 'next', ']c')
+        map_hunk('[g', 'prev', '[c')
       end,
     },
   },

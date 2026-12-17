@@ -19,6 +19,7 @@ return {
     }
 
     local ensure_installed = {
+      'bash', -- Noice command-line highlighting
       'c',
       'cpp',
       'go',
@@ -34,11 +35,12 @@ return {
       'markdown',
       'markdown_inline',
     }
-    TS.install(ensure_installed)
-
-    local function is_installed(lang)
-      return vim.tbl_contains(TS.get_installed 'parsers', lang)
-    end
+    local initial = TS.install(ensure_installed)
+    initial:await(vim.schedule_wrap(function()
+      initial = nil
+    end))
+    local available = TS.get_available()
+    local installing = {}
 
     -- Enable treesitter highlighting + indentation per buffer, auto-installing
     -- missing parsers on the fly (replaces the old `auto_install = true`).
@@ -46,26 +48,37 @@ return {
       group = vim.api.nvim_create_augroup('user_treesitter', { clear = true }),
       callback = function(args)
         local buf = args.buf
-        local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
-        if not lang or not vim.tbl_contains(TS.get_available(), lang) then
+        local ft = vim.bo[buf].filetype
+        local lang = vim.treesitter.language.get_lang(ft)
+        if not lang or not vim.list_contains(available, lang) then
           return
         end
 
         local function enable()
-          if not vim.api.nvim_buf_is_valid(buf) then
+          if not vim.api.nvim_buf_is_loaded(buf) or vim.bo[buf].filetype ~= ft then
             return
           end
-          pcall(vim.treesitter.start, buf)
-          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          if not vim.treesitter.language.add(lang) then
+            return
+          end
+          vim.treesitter.start(buf, lang)
+          if vim.treesitter.query.get(lang, 'indents') then
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end
 
-        if is_installed(lang) then
-          enable()
-        else
-          pcall(function()
-            TS.install({ lang }):await(vim.schedule_wrap(enable))
-          end)
+        if vim.list_contains(TS.get_installed 'parsers', lang) then
+          return enable()
         end
+        -- Reuse a pending install if multiple buffers need the same parser.
+        local task = installing[lang] or (vim.list_contains(ensure_installed, lang) and initial) or TS.install { lang }
+        installing[lang] = task
+        task:await(vim.schedule_wrap(function(err, ok)
+          installing[lang] = nil
+          if not err and (ok or vim.list_contains(TS.get_installed 'parsers', lang)) then
+            enable()
+          end
+        end))
       end,
     })
 
@@ -104,71 +117,17 @@ return {
         end, { desc = 'TS move ' .. capture })
       end
     end
-    map_move(move.goto_next_start, { [']f'] = '@function.outer', [']m'] = '@function.outer', [']c'] = '@class.outer' })
+    map_move(move.goto_next_start, { [']f'] = '@function.outer', [']m'] = '@function.outer', [']c'] = '@class.outer', [']k'] = '@class.outer' })
     map_move(move.goto_next_end, { [']F'] = '@function.outer', [']M'] = '@function.outer', [']C'] = '@class.outer' })
-    map_move(move.goto_previous_start, { ['[f'] = '@function.outer', ['[m'] = '@function.outer', ['[c'] = '@class.outer' })
+    map_move(move.goto_previous_start, { ['[f'] = '@function.outer', ['[m'] = '@function.outer', ['[k'] = '@class.outer' })
     map_move(move.goto_previous_end, { ['[F'] = '@function.outer', ['[M'] = '@function.outer', ['[C'] = '@class.outer' })
 
-    -- [[ Incremental selection ]]
-    -- The `main` branch dropped the built-in module, so this is a minimal
-    -- reimplementation of the old <c-space> / <M-space> workflow.
-    do
-      local nodes = {}
+    -- Normal [c is Go to context. Preserve the original visual/operator motion.
+    vim.keymap.set({ 'x', 'o' }, '[c', '[k', { remap = true, desc = 'TS previous class' })
 
-      local function visually_select(node)
-        local srow, scol, erow, ecol = node:range()
-        if ecol == 0 and erow > srow then
-          erow = erow - 1
-          ecol = #(vim.api.nvim_buf_get_lines(0, erow, erow + 1, true)[1] or '')
-        end
-        vim.fn.setpos("'<", { 0, srow + 1, scol + 1, 0 })
-        vim.fn.setpos("'>", { 0, erow + 1, math.max(ecol, 1), 0 })
-        vim.cmd 'normal! gv'
-      end
-
-      local function init_selection()
-        local node = vim.treesitter.get_node()
-        if not node then
-          return
-        end
-        nodes = { node }
-        visually_select(node)
-      end
-
-      local function node_incremental()
-        local node = nodes[#nodes]
-        if not node then
-          return init_selection()
-        end
-        local srow, scol, erow, ecol = node:range()
-        local parent = node:parent()
-        while parent do
-          local psr, psc, per, pec = parent:range()
-          if psr ~= srow or psc ~= scol or per ~= erow or pec ~= ecol then
-            break
-          end
-          parent = parent:parent()
-        end
-        if parent then
-          table.insert(nodes, parent)
-          visually_select(parent)
-        else
-          visually_select(node)
-        end
-      end
-
-      local function node_decremental()
-        if #nodes > 1 then
-          table.remove(nodes)
-        end
-        if nodes[#nodes] then
-          visually_select(nodes[#nodes])
-        end
-      end
-
-      vim.keymap.set('n', '<c-space>', init_selection, { desc = 'TS init selection' })
-      vim.keymap.set('x', '<c-space>', node_incremental, { desc = 'TS increment node' })
-      vim.keymap.set('x', '<M-space>', node_decremental, { desc = 'TS decrement node' })
-    end
+    -- Neovim 0.12 tracks the selection per buffer and falls back to the LSP.
+    vim.keymap.set('n', '<C-Space>', 'van', { remap = true, desc = 'TS init selection' })
+    vim.keymap.set('x', '<C-Space>', 'an', { remap = true, desc = 'TS increment node' })
+    vim.keymap.set('x', '<M-Space>', 'in', { remap = true, desc = 'TS decrement node' })
   end,
 }
