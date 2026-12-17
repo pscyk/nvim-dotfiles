@@ -4,6 +4,8 @@ return {
   opts = {
     options = {
       theme = 'tokyonight',
+      -- Compos owns the local status lines for its dashboard and chat drafts.
+      disabled_filetypes = { statusline = { 'compos', 'compos-input' } },
       component_separators = { left = '░', right = '░' },
       section_separators = { left = '▓▒░', right = '░▒▓' },
     },
