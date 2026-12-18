@@ -80,6 +80,17 @@ Run `:SessionSave` once to create a session for the current directory.
 All three commands also accept a name. MiniSessions updates the active session
 on exit. Save modified files before loading another session.
 
+## WhatsApp
+
+Run `:WhatsApp login` and scan the QR code from **WhatsApp → Linked devices → Link a device**.
+[whatsapp.nvim](https://github.com/dwmkerr/whatsapp.nvim) is an unofficial linked device. It stores messages and media locally.
+Use `:WhatsApp` to open the chat list, `Enter` to read, `i` to compose and `g?` for help.
+**Writing the compose buffer sends the message.** This includes `:w` and the normal-mode `Ctrl+s` mapping.
+
+Rex uses Kitty graphics for inline images. Other terminals use automatic detection.
+Automatic read receipts and message notifications are off. Use `:WhatsApp stop` to close
+the view and disconnect the process without unlinking the device.
+
 ## LSP Servers
 
 Enabled via Neovim's native `vim.lsp.enable` (see `lua/config/lsp.lua`), with the
@@ -95,3 +106,4 @@ binaries provided by Mason: `basedpyright`, `ruff`, `ty`, `lua_ls`, `gopls`,
 - ripgrep, fd (for snacks pickers)
 - node + npm (GitHub Copilot, basedpyright, prettier)
 - rust + cargo (rust_analyzer, code_runner)
+- Go with toolchain selection, Make and a C compiler for the WhatsApp bridge, plus ImageMagick or macOS sips for inline images
