@@ -10,6 +10,8 @@ return {
     },
   },
   opts = {
+    -- Normal is transparent. Fade notifications to the terminal background.
+    background_colour = '#10171c',
     timeout = 20,
     max_height = function()
       return math.floor(vim.o.lines * 0.75)
