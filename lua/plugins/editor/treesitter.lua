@@ -18,8 +18,22 @@ return {
       install_dir = vim.fn.stdpath 'data' .. '/site',
     }
 
+    -- Keep the grammar in sync with queries/blood/highlights.scm.
+    vim.api.nvim_create_autocmd('User', {
+      pattern = 'TSUpdate',
+      callback = function()
+        require('nvim-treesitter.parsers').blood = {
+          install_info = {
+            url = 'https://github.com/anomalyco/tree-sitter-blood',
+            revision = '53868306130cb4039580b2d12bf9d57684f93ab8',
+          },
+        }
+      end,
+    })
+
     local ensure_installed = {
       'bash', -- Noice command-line highlighting
+      'blood',
       'c',
       'cpp',
       'go',
